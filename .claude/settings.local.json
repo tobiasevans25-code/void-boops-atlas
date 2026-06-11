@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --check scene-materials.js)",
+      "Bash(node --check PlanetScene.js)",
+      "Bash(node --check VoidPlanet.js)",
+      "Bash(cat .claude/serve.py 2>/dev/null | head -30 || echo \"SCRIPT_MISSING\")",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}

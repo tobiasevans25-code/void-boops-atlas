@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Void Planet Atlas</title>
+  <!-- Fonts vendored locally (offline-only) — was Google Fonts CDN -->
+  <link href="./vendor/fonts/fonts.css" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23ffe79a'/%3E%3Cstop offset='52%25' stop-color='%23c79a3a'/%3E%3Cstop offset='100%25' stop-color='%23090a12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='%2304060f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23ffe3a3' stroke-width='2' opacity='.88'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="terminal-boot.css">
+  <!-- Analog Terminal Boot Sequence (psychological horror entry) -->
+  <script src="terminal-boot.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Original Atlas loading overlay is kept for fallback / after terminal wipe.
+       The terminal-boot.js takes over the initial experience and removes itself. -->
+    <div class="load-copy">
+      <div class="eyebrow">Static Season Transmission</div>
+      <h1>VOID PLANET ATLAS</h1>
+      <p>Enter the atlas. Drag to rotate the broken orbit line, hover for dossier reads, and descend through each ozone shell.</p>
+      <button id="begin-button" type="button" onclick="
+  try {
+    if (window.startExperience) { 
+      window.startExperience(); 
+    } else if (window.handleBeginClick) {
+      window.handleBeginClick();
+    } else {
+      console.warn('startExperience not on window yet');
+      // force hide overlay as fallback
+      var ov = document.getElementById('loading-overlay');
+      var lc = document.querySelector('.load-copy');
+      if (lc) lc.style.opacity = '0';
+      if (ov) {
+        ov.classList.add('open');
+        setTimeout(function(){ ov.style.display = 'none'; }, 800);
+      }
+    }
+  } catch(e) { 
+    console.error('begin click error', e); 
+  }
+">Click To Begin Signal</button>
+      <div class="dev-hint">Tip: Hard reload ⌘⇧R after launch. For console/inspect: ⌘⌥I (works even if no right-click menu)</div>
+    </div>
+    <div id="intro-words" aria-hidden="true"></div>
+  </div>
+
+  <div id="transition-mask">
+    <div class="transition-core"></div>
+    <div class="transition-label" data-transition-label>Shifting World</div>
+  </div>
+
+  <div id="ozone-entry" aria-hidden="true">
+    <div class="ozone-shell">
+      <span class="ozone-ring ring-a"></span>
+      <span class="ozone-ring ring-b"></span>
+      <span class="ozone-ring ring-c"></span>
+      <span class="ozone-core"></span>
+    </div>
+    <div class="ozone-text">
+      <div class="ozone-eyebrow" data-ozone-eyebrow>Ozone Entry</div>
+      <h2 class="ozone-title" data-ozone-title>Crimson Ion Shell</h2>
+      <ol class="ozone-sequence" data-ozone-sequence></ol>
+      <div class="ozone-footer">
+        <span data-ozone-biome>Surface Target —</span>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="scene-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="scanlines"></div>
+  <div id="grain"></div>
+
+  <div id="ui-shell">
+    <section id="world-card" class="glass-card">
+      <div class="card-topbar">
+        <div class="eyebrow" id="world-state">Orbit Selector</div>
+        <div class="panel-tools">
+          <div id="world-card-grip" class="panel-grip" aria-hidden="true"></div>
+          <button id="world-card-reset" type="button" class="panel-toggle" aria-label="Reset info panel position">Reset</button>
+          <button id="world-card-toggle" type="button" class="panel-toggle" aria-label="Toggle info panel">Hide</button>
+        </div>
+      </div>
+      <h2 id="world-title">Void Planet Atlas</h2>
+      <p id="world-description">Hover a world to inspect ozone entry, terrain surface, biome systems, and flora/fauna analogs.</p>
+      <div id="world-meta"></div>
+      <button id="back-button" type="button" class="ghost-button hidden">Return To Orbit</button>
+      <button id="world-card-resize" type="button" aria-label="Resize Orbit Selector"></button>
+    </section>
+
+    <div id="controls" class="glass-card">
+      <button id="mute-button" type="button">Mute</button>
+      <label class="volume-stack">
+        <span>Volume</span>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.86">
+      </label>
+    </div>
+
+    <aside id="lyrics-sidebar" class="collapsed glass-card">
+      <button id="lyrics-toggle" type="button">LYRICS / SING ALONG</button>
+      <div class="lyrics-header">
+        <div class="eyebrow">Sync Map</div>
+        <h3 data-lyrics-title>Lyrics / Sing Along</h3>
+        <p data-lyrics-meta>Track sync live.</p>
+      </div>
+      <div class="sync-controls">
+        <button id="lyrics-offset-down" type="button">-0.25s</button>
+        <div id="lyrics-offset-readout">+0.00s</div>
+        <button id="lyrics-offset-up" type="button">+0.25s</button>
+        <button id="lyrics-offset-reset" type="button">Reset</button>
+      </div>
+      <div class="lyrics-lines" data-lyrics-lines></div>
+    </aside>
+
+    <div id="build-indicator" class="glass-card">
+      <div class="build-status-row">
+        <div id="build-status" class="build-pill">LIVE</div>
+        <div id="build-port">port 8012</div>
+      </div>
+      <div id="build-label">atlas-r2026.06.03-grok-outer-detail</div>
+      <div id="build-detail">live atlas build</div>
+      <button id="build-reset-test" type="button" title="Clear only Atlas test localStorage (card position + lyric prefs) and reload. Safe for local dev.">reset test state</button>
+    </div>
+  </div>
+
+  <div id="scene-tooltip"></div>
+  <div id="toast"></div>
+
+  <script type="module" src="main.js?v=20260603-research1"></script>
+</body>
+</html>

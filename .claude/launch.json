@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "boop",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["/tmp/serve_boop.py"],
+      "port": 8765
+    },
+    {
+      "name": "void-planet",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [".claude/serve.py"],
+      "port": 8012
+    }
+  ]
+}
